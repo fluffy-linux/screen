@@ -39,6 +39,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <fcntl.h>
+#include <paths.h>
 #include <sys/ioctl.h>
 #include <sys/wait.h>
 
@@ -80,7 +81,7 @@ static int zmodem_parse(Window *, char *, int);
 
 bool VerboseCreate = false;		/* XXX move this to user.h */
 
-char DefaultShell[] = "/bin/sh";
+char DefaultShell[] = _PATH_BSHELL;
 #ifndef HAVE_EXECVPE
 static char DefaultPath[] = ":/usr/ucb:/bin:/usr/bin";
 #endif

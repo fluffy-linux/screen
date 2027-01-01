@@ -1,4 +1,4 @@
-#! /bin/sh
+#!/sw/bash/bin/sh
 
 if test -z "$AWK"; then
   AWK=awk

@@ -582,8 +582,8 @@ int printpipe(Window *p, char *cmd)
 #ifdef SIGPIPE
 		xsignal(SIGPIPE, SIG_DFL);
 #endif
-		execl("/bin/sh", "sh", "-c", cmd, NULL);
-		Panic(errno, "/bin/sh");
+		execl(DefaultShell, "sh", "-c", cmd, NULL);
+		Panic(errno, "%s", DefaultShell);
 	default:
 		break;
 	}
