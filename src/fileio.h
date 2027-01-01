@@ -5,6 +5,8 @@
 
 int   StartRc (char *, int);
 void  FinishRc (char *);
+void  StartSystemRc (int);
+void  FinishSystemRc (void);
 void  RcLine (char *, int);
 FILE *secfopen (char *, char *);
 int   secopen (char *, int, int);

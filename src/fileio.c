@@ -37,6 +37,7 @@
 #include <sys/stat.h>
 #include <pwd.h>
 
+#include <glob.h>
 #include <signal.h>
 
 #include "screen.h"
@@ -271,6 +272,32 @@ void FinishRc(char *rcfilename)
 	(void)fclose(fp);
 	Free(rc_name);
 	rc_name = oldrc_name;
+}
+
+/*
+ * SYSTEM_SCREENRC is a search path, in which a component "*" stands for
+ * every package: each file there is read, in its order.
+ */
+void StartSystemRc(int nopanic)
+{
+	glob_t g;
+
+	if (glob(SYSTEM_SCREENRC, GLOB_PATHS, NULL, &g) != 0)
+		return;
+	for (size_t i = 0; i < g.gl_pathc; i++)
+		StartRc(g.gl_pathv[i], nopanic);
+	globfree(&g);
+}
+
+void FinishSystemRc(void)
+{
+	glob_t g;
+
+	if (glob(SYSTEM_SCREENRC, GLOB_PATHS, NULL, &g) != 0)
+		return;
+	for (size_t i = 0; i < g.gl_pathc; i++)
+		FinishRc(g.gl_pathv[i]);
+	globfree(&g);
 }
 
 void do_source(char *rcfilename)

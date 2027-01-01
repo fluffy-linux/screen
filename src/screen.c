@@ -1071,7 +1071,7 @@ int main(int argc, char **argv)
 
 	ServerSocket = MakeServerSocket();
 #ifdef SYSTEM_SCREENRC
-	(void)StartRc(SYSTEM_SCREENRC, 0);
+	StartSystemRc(0);
 #endif
 	(void)StartRc(RcFileName, 0);
 #ifdef ENABLE_UTMP
@@ -1112,7 +1112,7 @@ int main(int argc, char **argv)
 		brktty(-1);	/* just try */
 	xsignal(SIGCHLD, SigChld);
 #ifdef SYSTEM_SCREENRC
-	FinishRc(SYSTEM_SCREENRC);
+	FinishSystemRc();
 #endif
 	FinishRc(RcFileName);
 
