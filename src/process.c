@@ -43,6 +43,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <sys/types.h>
+#include <dlfcn.h>
 #include <time.h>
 
 #include "screen.h"
@@ -4302,6 +4303,13 @@ static void DoCommandAuth(struct action *act)
         int msgok = display && !*rc_name;
 
         (void)ParseSwitch(act, &do_auth);
+#ifndef ENABLE_PAM
+        if (do_auth && !HaveCrypt()) {
+                do_auth = false;
+                Msg(0, "Cannot check passwords: %s", dlerror());
+                return;
+        }
+#endif
         if (msgok)
                 OutputMsg(0, "Authentication: %s" , do_auth ? "enabled" : "disabled");
 }

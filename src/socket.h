@@ -13,5 +13,8 @@ void  SendCreateMsg (char *, struct NewWindow *);
 int   SendErrorMsg (char *, char *);
 int   SendAttachMsg (int, Message *, int);
 void  ReceiveRaw (int);
+#ifndef ENABLE_PAM
+bool  HaveCrypt (void);
+#endif
 
 #endif /* SCREEN_SOCKET_H */

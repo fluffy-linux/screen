@@ -44,6 +44,7 @@
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <dlfcn.h>
 #include <sys/wait.h>
 #include <limits.h>
 
@@ -421,6 +422,10 @@ int main(int argc, char **argv)
 					ap = NULL;
 					break;
 				case 'P':
+#ifndef ENABLE_PAM
+					if (!HaveCrypt())
+						Panic(0, "Cannot check passwords: %s", dlerror());
+#endif
 					do_auth = true;
 					break;
 				case 'c':

@@ -30,6 +30,7 @@
 
 #include "socket.h"
 
+#include <dlfcn.h>
 #include <pwd.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -1239,6 +1240,33 @@ static bool CheckPassword(const char *password) {
 
 #else /* ENABLE_PAM */
 
+/* https://uapi-group.org/specifications/specs/elf_dlopen_metadata/ */
+#define CRYPT_NOTE "[{\"feature\":\"auth\"," \
+	"\"description\":\"Ask for the user's password to attach a session: auth on\"," \
+	"\"priority\":\"recommended\",\"soname\":[\"libcrypt.so.2\"]}]"
+static const struct {
+	unsigned int namesz, descsz, type;
+	char vendor[4];
+	char json[sizeof(CRYPT_NOTE)];
+} crypt_note __attribute__((used, aligned(4), section(".note.dlopen"))) = {
+	4, sizeof(CRYPT_NOTE), 0x407c0c0a, "FDO", CRYPT_NOTE
+};
+
+static char *(*dl_crypt)(const char *, const char *);
+
+/*
+ * Whether passwords can be checked: opens libcrypt, when authentication is
+ * switched on.  If not, dlerror() says why.
+ */
+bool HaveCrypt(void)
+{
+	void *lib;
+
+	if (!dl_crypt && (lib = dlopen("libcrypt.so.2", RTLD_NOW)))
+		*(void **)&dl_crypt = dlsym(lib, "crypt");
+	return dl_crypt != NULL;
+}
+
 static bool CheckPassword(const char *password) {
 	bool ret = false;
 	char *passwd = 0;
@@ -1271,10 +1299,10 @@ static bool CheckPassword(const char *password) {
 		return false;
 	}
 #ifndef _PWD_H
-	passwd = crypt(password, p->pw_passwd);
+	passwd = dl_crypt(password, p->pw_passwd);
 	ret    = (strcmp(passwd, p->pw_passwd) == 0);
 #else
-	passwd = crypt(password, p->sp_pwdp);
+	passwd = dl_crypt(password, p->sp_pwdp);
 	ret = (strcmp(passwd, p->sp_pwdp) == 0);
 #endif
 	return ret;
